@@ -43,7 +43,18 @@ async function checkOnce(font) {
       const bytes = first.value ?? new Uint8Array();
       ok = ok && Boolean(contentType?.includes("application/zip")) && bytes.length >= 2 && bytes[0] === 0x50 && bytes[1] === 0x4b;
     }
-    return { slug: font.slug, ok, status: response.status, asset: response.headers.get("x-bliss-asset"), contentType, checkedAt: new Date().toISOString() };
+    return {
+      slug: font.slug,
+      ok,
+      status: response.status,
+      asset: response.headers.get("x-bliss-asset"),
+      contentType,
+      ...(!ok && {
+        cloudflareRay: response.headers.get("cf-ray"),
+        cloudflareMitigation: response.headers.get("cf-mitigated"),
+      }),
+      checkedAt: new Date().toISOString(),
+    };
   } catch (error) {
     return { slug: font.slug, ok: false, error: error.name, checkedAt: new Date().toISOString() };
   }

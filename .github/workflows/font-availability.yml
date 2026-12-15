@@ -24,7 +24,8 @@ jobs:
         continue-on-error: true
         run: npm run verify:downloads
         env:
-          FONT_SITE_URL: https://fonts.blissbiovn.com
+          # Check the same production Worker without the public zone's browser challenge.
+          FONT_SITE_URL: https://fonts.shoyrulove.workers.dev
           FONT_VERIFY_CONCURRENCY: 6
           FONT_VERIFY_TIMEOUT_MS: 45000
           FONT_VERIFY_RETRIES: 3
@@ -41,7 +42,7 @@ jobs:
             const title = "Font availability check needs review";
             const open = await github.rest.issues.listForRepo({ owner: context.repo.owner, repo: context.repo.repo, state: "open", per_page: 100 });
             const issue = open.data.find(item => item.title === title);
-            const body = `The scheduled font check found one or more unavailable downloads.\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `The font availability check could not verify one or more downloads. See the report artifact for HTTP statuses and Cloudflare request IDs.\n\nRun: ${context.serverUrl}/${context.repo.owner}/${context.repo}/actions/runs/${context.runId}`;
             if (issue) await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: issue.number, body });
             else await github.rest.issues.create({ owner: context.repo.owner, repo: context.repo.repo, title, body });
       - if: steps.availability.outcome == 'failure'
